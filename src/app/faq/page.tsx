@@ -15,10 +15,10 @@ export const metadata: Metadata = {
   },
 };
 
-const allFaqs = [
+const allFaqItems = [
   ...faqContent.hochzeit,
   ...faqContent.allgemein,
-  ...faqContent.automotive,
+  ...faqContent.eventsSocial,
 ];
 
 const faqSchema = {

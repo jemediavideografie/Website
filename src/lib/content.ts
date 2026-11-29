@@ -7,8 +7,8 @@ import { allgemein } from "./faq/allgemein";
 import { hochzeit } from "./faq/hochzeit";
 import { automotive } from "./faq/automotive";
 
-export const faqContent: Record<"allgemein" | "hochzeit" | "automotive", FaqItem[]> = {
+export const faqContent: Record<"allgemein" | "hochzeit" | "eventsSocial", FaqItem[]> = {
   allgemein,
   hochzeit,
-  automotive,
+  eventsSocial: automotive,
 };

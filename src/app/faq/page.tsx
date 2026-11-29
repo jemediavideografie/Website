@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   },
 };
 
-const allFaqItems = [
+const allFaqs = [
   ...faqContent.hochzeit,
   ...faqContent.allgemein,
   ...faqContent.eventsSocial,

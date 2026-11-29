@@ -5,10 +5,11 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
 
+import { Cinzel } from "next/font/google";
+
 const cinzel = Cinzel({
   subsets: ["latin"],
   weight: ["400", "600", "700"],
-  variable: "--font-cinzel",
   display: "swap",
 });
 

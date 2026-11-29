@@ -2,32 +2,33 @@ import type { FaqItem } from "../content";
 
 export const automotive: FaqItem[] = [
   {
-    question: "Für wen sind Automotive Videos geeignet?",
+    question: "Für wen sind Event- und Social-Media-Videos geeignet?",
     answer:
-      "Für alle, die ihre Leidenschaft für Fahrzeuge professionell festhalten möchten - egal ob Auto, Motorrad oder ein anderes Fahrzeug.",
+      "Für Marken, Unternehmen, Veranstalter und Paare, die authentische Stimmung, Highlights oder regelmäßigen Content für Instagram, TikTok & Co. brauchen – ohne gestellten Werbe-Kitsch.",
   },
   {
     question: "Wo finden die Drehs statt?",
     answer:
-      "Die Location wird individuell geplant und richtet sich nach eurem Konzept. Gemeinsam finden wir die passende Umgebung für euren Look.",
+      "Vor Ort bei deinem Event, in deiner Location oder draußen – je nach Projekt im Raum Espelkamp / NRW und nach Absprache auch deutschlandweit.",
   },
   {
-    question: "Wie lange dauert ein Shooting?",
+    question: "Wie lange dauert ein Dreh?",
     answer:
-      "Es gibt keine feste zeitliche Begrenzung. Wichtig ist, dass wir genügend Zeit haben, um hochwertige und abwechslungsreiche Aufnahmen zu erstellen.",
+      "Das hängt komplett vom Format ab: Für kompakte Social-Media-Clips oder Reels reichen oft schon 1–3 Stunden, während Events oder Kampagnen flexibel nach Ablauf geplant werden.",
   },
   {
     question: "Welche Arten von Aufnahmen machst du?",
     answer:
-      "Je nach Paket entstehen verschiedene Aufnahmen wie Rolling Shots, Detailaufnahmen und dynamische Szenen. So wird euer Video abwechslungsreich und filmisch.",
+      "Highlight-Clips, Reels/Shorts, Behind-the-Scenes, Atmosphäre-Aufnahmen, Event-Einblicke – auf Wunsch im Hoch- und/oder Querformat.",
   },
   {
     question: "Kann ich Musik oder Stil mitbestimmen?",
-    answer: "Ja. Eure Wünsche werden im Vorgespräch besprochen und in das Konzept integriert.",
+    answer:
+      "Ja, klar. Wir stimmen vorab ab, ob der Stil eher ruhig und emotional, modern und schnell geschnitten oder passend zur Marken- bzw. Event-Stimmung sein soll.",
   },
   {
-    question: "Bekomme ich auch Social-Media-Versionen?",
+    question: "Wie schnell bekomme ich die fertigen Videos – besonders für Social Media?",
     answer:
-      "Ja, es wird eine optimierte Version für Social Media (z. B. Instagram Reels) erstellt. Sofern nichts anderes vereinbart ist, kann das Material auch für meine Referenzen/Website genutzt werden - ihr werdet dabei als Co-Autor markiert.",
+      "Für zeitnahe Social-Media-Posts oder Event-Teaser lassen sich schnelle Cuts oft zeitnah liefern, während umfangreichere Clips oder Gesamtpakete nach kurzer Abstimmung fertiggestellt werden.",
   },
 ];

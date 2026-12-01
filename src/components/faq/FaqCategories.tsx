@@ -6,7 +6,6 @@ import { faqContent } from "@/lib/content";
 const tabs = [
   { key: "allgemein", label: "Allgemein" },
   { key: "hochzeit", label: "Hochzeit" },
-  { key: "automotive", label: "Automotive" },
 ] as const;
 
 export function FaqCategories() {

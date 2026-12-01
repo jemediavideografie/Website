@@ -18,7 +18,6 @@ export const metadata: Metadata = {
 const allFaqs = [
   ...faqContent.hochzeit,
   ...faqContent.allgemein,
-  ...faqContent.automotive,
 ];
 
 const faqSchema = {

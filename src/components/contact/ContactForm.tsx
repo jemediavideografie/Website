@@ -6,9 +6,14 @@ import { FormEvent, useState } from "react";
 type SubmitState = "idle" | "loading" | "success" | "error";
 
 type FieldErrors = Partial<Record<
-  "name" | "email" | "preferredContact" | "instagramHandle" | "projectType" | "weddingLocation" | "weddingDate" | "carLocation" | "carLocationOther" | "preferredDate" | "details" | "privacy",
+  "name" | "email" | "preferredContact" | "instagramHandle" | "projectType" | "weddingLocation" | "weddingDate" | "details" | "privacy",
   string
 >>;
+
+function formatDate(value: string | undefined): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value ?? "";
+}
 
 function validateClient(data: Record<string, string>): FieldErrors {
   const errors: FieldErrors = {};
@@ -22,13 +27,6 @@ function validateClient(data: Record<string, string>): FieldErrors {
     if (!data.weddingLocation || data.weddingLocation.trim().length < 2) errors.weddingLocation = "Bitte den Ort der Hochzeit angeben.";
     if (!data.weddingDate) errors.weddingDate = "Bitte ein Hochzeitsdatum angeben.";
   }
-  if (data.projectType === "Automotive") {
-    if (!data.carLocation || data.carLocation.trim().length < 2) errors.carLocation = "Bitte einen groben Ort angeben.";
-    if (data.carLocation === "Andere Region" && (!data.carLocationOther || data.carLocationOther.trim().length < 2)) {
-      errors.carLocationOther = "Bitte einen Ort für 'Andere Region' angeben.";
-    }
-    if (!data.preferredDate) errors.preferredDate = "Bitte einen Wunschtermin angeben.";
-  }
   if (!data.projectType) errors.projectType = "Bitte eine Projektart angeben.";
   if (!data.details || data.details.trim().length < 20) errors.details = "Bitte eine aussagekräftige Nachricht eingeben (mind. 20 Zeichen).";
   if (data.privacy !== "on") errors.privacy = "Bitte bestätige, dass du die Datenschutzerklärung zur Kenntnis genommen hast.";
@@ -40,7 +38,6 @@ export function ContactForm() {
   const [message, setMessage] = useState("");
   const [preferredContact, setPreferredContact] = useState("");
   const [projectType, setProjectType] = useState("");
-  const [carLocation, setCarLocation] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
   const [foundThrough, setFoundThrough] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -80,10 +77,7 @@ export function ContactForm() {
       "Instagram-Name": data.instagramHandle ?? "",
       "Projektart": data.projectType ?? "",
       "Ort Hochzeit": data.weddingLocation ?? "",
-      "Datum Hochzeit": data.weddingDate ?? "",
-      "Grober Ort (Automotive)": data.carLocation ?? "",
-      "Andere Region (Automotive)": data.carLocationOther ?? "",
-      "Wunschtermin (Automotive)": data.preferredDate ?? "",
+      "Datum Hochzeit": formatDate(data.weddingDate),
       "Wie gefunden": data.foundThrough ?? "",
       message: data.details ?? "",
       botcheck: data.website ?? "",
@@ -107,7 +101,6 @@ export function ContactForm() {
       form.reset();
       setPreferredContact("");
       setProjectType("");
-      setCarLocation("");
       setInstagramHandle("");
       setFoundThrough("");
       return;
@@ -193,10 +186,7 @@ export function ContactForm() {
             name="projectType"
             required
             value={projectType}
-            onChange={(event) => {
-              setProjectType(event.target.value);
-              setCarLocation("");
-            }}
+            onChange={(event) => setProjectType(event.target.value)}
             aria-describedby={fieldErrors.projectType ? "err-projectType" : undefined}
             aria-invalid={!!fieldErrors.projectType}
           >
@@ -204,7 +194,7 @@ export function ContactForm() {
               Bitte wählen
             </option>
             <option value="Hochzeit">Hochzeit</option>
-            <option value="Automotive">Automotive</option>
+            <option value="Social Media">Social Media</option>
             <option value="Sonstiges">Sonstiges</option>
           </select>
           {fieldErrors.projectType && <span id="err-projectType" className="field-error">{fieldErrors.projectType}</span>}
@@ -236,62 +226,6 @@ export function ContactForm() {
               aria-invalid={!!fieldErrors.weddingDate}
             />
             {fieldErrors.weddingDate && <span id="err-weddingDate" className="field-error">{fieldErrors.weddingDate}</span>}
-          </label>
-        </div>
-      )}
-
-      {projectType === "Automotive" && (
-        <div className="form-grid">
-          <label>
-            Grober Ort *
-            <select
-              name="carLocation"
-              required
-              value={carLocation}
-              onChange={(event) => setCarLocation(event.target.value)}
-              aria-describedby={fieldErrors.carLocation ? "err-carLocation" : undefined}
-              aria-invalid={!!fieldErrors.carLocation}
-            >
-              <option value="" disabled>
-                Landkreis auswählen
-              </option>
-              <option value="Kreis Minden-Luebbecke">Kreis Minden-Lübbecke</option>
-              <option value="Kreis Herford">Kreis Herford</option>
-              <option value="Kreis Lippe">Kreis Lippe</option>
-              <option value="Kreis Guetersloh">Kreis Gütersloh</option>
-              <option value="Kreis Paderborn">Kreis Paderborn</option>
-              <option value="Bielefeld">Bielefeld</option>
-              <option value="Kreis Osnabrueck">Kreis Osnabrück</option>
-              <option value="Schaumburg">Schaumburg</option>
-              <option value="Kreis Hoexter">Kreis Höxter</option>
-              <option value="Andere Region">Andere Region</option>
-            </select>
-            {fieldErrors.carLocation && <span id="err-carLocation" className="field-error">{fieldErrors.carLocation}</span>}
-          </label>
-          {carLocation === "Andere Region" && (
-            <label>
-              Ort eingeben *
-              <input
-                name="carLocationOther"
-                type="text"
-                required
-                placeholder="z. B. Hannover"
-                aria-describedby={fieldErrors.carLocationOther ? "err-carLocationOther" : undefined}
-                aria-invalid={!!fieldErrors.carLocationOther}
-              />
-              {fieldErrors.carLocationOther && <span id="err-carLocationOther" className="field-error">{fieldErrors.carLocationOther}</span>}
-            </label>
-          )}
-          <label>
-            Wunschtermin *
-            <input
-              name="preferredDate"
-              type="date"
-              required
-              aria-describedby={fieldErrors.preferredDate ? "err-preferredDate" : undefined}
-              aria-invalid={!!fieldErrors.preferredDate}
-            />
-            {fieldErrors.preferredDate && <span id="err-preferredDate" className="field-error">{fieldErrors.preferredDate}</span>}
           </label>
         </div>
       )}

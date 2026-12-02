@@ -11,7 +11,7 @@ export default function ImpressumPage() {
     <section className="section">
       <div className="container narrow">
         <h1>Impressum</h1>
-        <p>Angaben gemäß § 5 TMG</p>
+        <p>Angaben gemäß § 5 DDG</p>
 
         <p>
           <strong>Joel Enrico Ediger</strong>

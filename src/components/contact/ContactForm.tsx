@@ -4,11 +4,30 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 type SubmitState = "idle" | "loading" | "success" | "error";
+type Step = 1 | 2 | 3;
 
-type FieldErrors = Partial<Record<
-  "name" | "email" | "preferredContact" | "instagramHandle" | "projectType" | "weddingLocation" | "weddingDate" | "details" | "privacy",
-  string
->>;
+type FieldErrors = Partial<
+  Record<
+    | "name"
+    | "email"
+    | "preferredContact"
+    | "instagramHandle"
+    | "projectType"
+    | "weddingLocation"
+    | "weddingDate"
+    | "details"
+    | "privacy",
+    string
+  >
+>;
+
+const PROJECT_TYPES = ["Hochzeit", "Social Media", "Sonstiges"] as const;
+const TIMELINES = [
+  "Zeitnah / bald",
+  "In 1–3 Monaten",
+  "Dieses Jahr / später",
+  "Noch offen",
+] as const;
 
 function formatDate(value: string | undefined): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
@@ -17,31 +36,109 @@ function formatDate(value: string | undefined): string {
 
 function validateClient(data: Record<string, string>): FieldErrors {
   const errors: FieldErrors = {};
-  if (!data.name || data.name.trim().length < 2) errors.name = "Bitte einen gültigen Namen angeben.";
-  if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = "Bitte eine gültige E-Mail-Adresse angeben.";
-  if (!data.preferredContact) errors.preferredContact = "Bitte einen bevorzugten Kontaktweg angeben.";
-  if (data.preferredContact === "Instagram" && (!data.instagramHandle || data.instagramHandle.trim().length < 1)) {
+
+  if (!data.projectType) {
+    errors.projectType = "Bitte eine Projektart wählen.";
+  }
+
+  if (data.projectType === "Hochzeit") {
+    if (!data.weddingLocation || data.weddingLocation.trim().length < 2) {
+      errors.weddingLocation = "Bitte den Ort der Hochzeit angeben.";
+    }
+    if (!data.weddingDate) {
+      errors.weddingDate = "Bitte ein Hochzeitsdatum angeben.";
+    }
+  }
+
+  if (!data.details || data.details.trim().length < 5) {
+    errors.details = "Bitte schreib kurz ein paar Worte zu deinem Vorhaben (mind. 5 Zeichen).";
+  }
+
+  if (!data.name || data.name.trim().length < 2) {
+    errors.name = "Bitte einen gültigen Namen angeben.";
+  }
+
+  if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    errors.email = "Bitte eine gültige E-Mail-Adresse angeben.";
+  }
+
+  if (!data.preferredContact) {
+    errors.preferredContact = "Bitte einen bevorzugten Kontaktweg angeben.";
+  }
+
+  if (
+    data.preferredContact === "Instagram" &&
+    (!data.instagramHandle || data.instagramHandle.trim().length < 1)
+  ) {
     errors.instagramHandle = "Bitte deinen Instagram-Namen angeben.";
   }
-  if (data.projectType === "Hochzeit") {
-    if (!data.weddingLocation || data.weddingLocation.trim().length < 2) errors.weddingLocation = "Bitte den Ort der Hochzeit angeben.";
-    if (!data.weddingDate) errors.weddingDate = "Bitte ein Hochzeitsdatum angeben.";
+
+  if (data.privacy !== "on") {
+    errors.privacy =
+      "Bitte bestätige, dass du die Datenschutzerklärung zur Kenntnis genommen hast.";
   }
-  if (!data.projectType) errors.projectType = "Bitte eine Projektart angeben.";
-  if (!data.details || data.details.trim().length < 20) errors.details = "Bitte eine aussagekräftige Nachricht eingeben (mind. 20 Zeichen).";
-  if (data.privacy !== "on") errors.privacy = "Bitte bestätige, dass du die Datenschutzerklärung zur Kenntnis genommen hast.";
+
   return errors;
 }
 
 export function ContactForm() {
+  const [step, setStep] = useState<Step>(1);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
-  const [preferredContact, setPreferredContact] = useState("");
+
   const [projectType, setProjectType] = useState("");
-  const [instagramHandle, setInstagramHandle] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const [weddingLocation, setWeddingLocation] = useState("");
+  const [weddingDate, setWeddingDate] = useState("");
   const [foundThrough, setFoundThrough] = useState("");
+  const [details, setDetails] = useState("");
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [preferredContact, setPreferredContact] = useState("");
+  const [instagramHandle, setInstagramHandle] = useState("");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formStartedAt] = useState(() => Date.now());
+
+  function handleSelectProjectType(selected: string) {
+    setProjectType(selected);
+    setFieldErrors((prev) => ({ ...prev, projectType: undefined }));
+    setMessage("");
+    setStep(2);
+  }
+
+  function handleStep2Next() {
+    const errors: FieldErrors = {};
+
+    if (!projectType) {
+      errors.projectType = "Bitte eine Projektart wählen.";
+    }
+
+    if (projectType === "Hochzeit") {
+      if (!weddingLocation.trim() || weddingLocation.trim().length < 2) {
+        errors.weddingLocation = "Bitte den Ort der Hochzeit angeben.";
+      }
+      if (!weddingDate) {
+        errors.weddingDate = "Bitte ein Hochzeitsdatum angeben.";
+      }
+    }
+
+    if (!details.trim() || details.trim().length < 5) {
+      errors.details = "Bitte schreib kurz ein paar Worte zu deinem Vorhaben (mind. 5 Zeichen).";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors((prev) => ({ ...prev, ...errors }));
+      return;
+    }
+
+    setFieldErrors({});
+    setMessage("");
+    setStep(3);
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,15 +146,39 @@ export function ContactForm() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const data = Object.fromEntries(
+    const raw = Object.fromEntries(
       Array.from(formData.entries()).map(([k, v]) => [k, String(v)])
     );
+
+    const data: Record<string, string> = {
+      ...raw,
+      projectType,
+      timeline,
+      weddingLocation,
+      weddingDate,
+      foundThrough,
+      details,
+      name,
+      email,
+      phone,
+      preferredContact,
+      instagramHandle,
+      privacy: privacyAccepted ? "on" : "",
+    };
 
     const errors = validateClient(data);
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      if (errors.projectType) {
+        setStep(1);
+      } else if (errors.weddingLocation || errors.weddingDate || errors.details) {
+        setStep(2);
+      } else {
+        setStep(3);
+      }
       return;
     }
+
     setFieldErrors({});
     setSubmitState("loading");
 
@@ -69,18 +190,19 @@ export function ContactForm() {
 
     const payload = {
       access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "",
-      subject: `Neue Anfrage (${data.projectType ?? "Sonstiges"}) von ${data.name}`,
-      name: data.name,
-      email: data.email,
-      phone: data.phone ?? "",
-      "Bevorzugter Kontaktweg": data.preferredContact ?? "",
-      "Instagram-Name": data.instagramHandle ?? "",
-      "Projektart": data.projectType ?? "",
-      "Ort Hochzeit": data.weddingLocation ?? "",
-      "Datum Hochzeit": formatDate(data.weddingDate),
-      "Wie gefunden": data.foundThrough ?? "",
-      message: data.details ?? "",
-      botcheck: data.website ?? "",
+      subject: `Neue Anfrage (${projectType || "Sonstiges"}) von ${name.trim()}`,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      "Bevorzugter Kontaktweg": preferredContact,
+      "Instagram-Name": preferredContact === "Instagram" ? instagramHandle.trim() : "",
+      "Projektart": projectType,
+      "Zeitraum": timeline || "Keine Angabe",
+      "Ort Hochzeit": projectType === "Hochzeit" ? weddingLocation.trim() : "",
+      "Datum Hochzeit": projectType === "Hochzeit" ? formatDate(weddingDate) : "",
+      "Wie gefunden": foundThrough || "",
+      message: details.trim(),
+      botcheck: raw.website ?? "",
     };
 
     try {
@@ -99,11 +221,19 @@ export function ContactForm() {
       setSubmitState("success");
       setMessage("Danke! Deine Nachricht wurde erfolgreich gesendet.");
       form.reset();
-      setPreferredContact("");
+      setStep(1);
       setProjectType("");
-      setInstagramHandle("");
+      setTimeline("");
+      setWeddingLocation("");
+      setWeddingDate("");
       setFoundThrough("");
-      return;
+      setDetails("");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setPreferredContact("");
+      setInstagramHandle("");
+      setPrivacyAccepted(false);
     } catch (error) {
       setSubmitState("error");
       setMessage(error instanceof Error ? error.message : "Es ist ein Fehler aufgetreten.");
@@ -113,186 +243,305 @@ export function ContactForm() {
   return (
     <form className="contact-form space-top" onSubmit={onSubmit} noValidate>
       <input type="hidden" name="formStartedAt" value={String(formStartedAt)} />
-      <div className="form-grid">
-        <label>
-          Name *
-          <input
-            name="name"
-            type="text"
-            required
-            minLength={2}
-            maxLength={100}
-            placeholder="Max Mustermann"
-            aria-describedby={fieldErrors.name ? "err-name" : undefined}
-            aria-invalid={!!fieldErrors.name}
-          />
-          {fieldErrors.name && <span id="err-name" className="field-error">{fieldErrors.name}</span>}
-        </label>
-        <label>
-          E-Mail *
-          <input
-            name="email"
-            type="email"
-            required
-            maxLength={254}
-            placeholder="name@beispiel.de"
-            aria-describedby={fieldErrors.email ? "err-email" : undefined}
-            aria-invalid={!!fieldErrors.email}
-          />
-          {fieldErrors.email && <span id="err-email" className="field-error">{fieldErrors.email}</span>}
-        </label>
-        <label>
-          Telefon (optional)
-          <input name="phone" type="tel" maxLength={25} placeholder="+49 ..." />
-        </label>
-        <label>
-          Bevorzugter Kontaktweg *
-          <select
-            name="preferredContact"
-            required
-            value={preferredContact}
-            onChange={(event) => setPreferredContact(event.target.value)}
-            aria-describedby={fieldErrors.preferredContact ? "err-preferredContact" : undefined}
-            aria-invalid={!!fieldErrors.preferredContact}
-          >
-            <option value="" disabled>
-              Bitte wählen
-            </option>
-            <option value="WhatsApp">WhatsApp</option>
-            <option value="Instagram">Instagram</option>
-            <option value="E-Mail">E-Mail</option>
-          </select>
-          {fieldErrors.preferredContact && <span id="err-preferredContact" className="field-error">{fieldErrors.preferredContact}</span>}
-        </label>
-        {preferredContact === "Instagram" && (
-          <label>
-            Instagram-Name *
-            <input
-              name="instagramHandle"
-              type="text"
-              required
-              placeholder="@dein_name"
-              value={instagramHandle}
-              onChange={(event) => setInstagramHandle(event.target.value)}
-              aria-describedby={fieldErrors.instagramHandle ? "err-instagramHandle" : undefined}
-              aria-invalid={!!fieldErrors.instagramHandle}
-            />
-            {fieldErrors.instagramHandle && <span id="err-instagramHandle" className="field-error">{fieldErrors.instagramHandle}</span>}
-          </label>
-        )}
-        <label>
-          Projektart *
-          <select
-            name="projectType"
-            required
-            value={projectType}
-            onChange={(event) => setProjectType(event.target.value)}
-            aria-describedby={fieldErrors.projectType ? "err-projectType" : undefined}
-            aria-invalid={!!fieldErrors.projectType}
-          >
-            <option value="" disabled>
-              Bitte wählen
-            </option>
-            <option value="Hochzeit">Hochzeit</option>
-            <option value="Social Media">Social Media</option>
-            <option value="Sonstiges">Sonstiges</option>
-          </select>
-          {fieldErrors.projectType && <span id="err-projectType" className="field-error">{fieldErrors.projectType}</span>}
-        </label>
-      </div>
 
-      {projectType === "Hochzeit" && (
-        <div className="form-grid">
-          <label>
-            Wo heiratet ihr? *
-            <input
-              name="weddingLocation"
-              type="text"
-              required
-              maxLength={150}
-              placeholder="Ort / Location"
-              aria-describedby={fieldErrors.weddingLocation ? "err-weddingLocation" : undefined}
-              aria-invalid={!!fieldErrors.weddingLocation}
-            />
-            {fieldErrors.weddingLocation && <span id="err-weddingLocation" className="field-error">{fieldErrors.weddingLocation}</span>}
-          </label>
-          <label>
-            Datum *
-            <input
-              name="weddingDate"
-              type="date"
-              required
-              aria-describedby={fieldErrors.weddingDate ? "err-weddingDate" : undefined}
-              aria-invalid={!!fieldErrors.weddingDate}
-            />
-            {fieldErrors.weddingDate && <span id="err-weddingDate" className="field-error">{fieldErrors.weddingDate}</span>}
-          </label>
+      <p className="muted" style={{ marginTop: 0 }}>
+        <strong>Schritt {step} von 3</strong>
+      </p>
+
+      {step === 1 && (
+        <div>
+          <p style={{ marginTop: 0, fontWeight: 700 }}>
+            Wobei darf ich dich unterstützen? *
+          </p>
+          <div className="contact-actions">
+            {PROJECT_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                className={projectType === type ? "btn" : "btn btn-ghost"}
+                onClick={() => handleSelectProjectType(type)}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+          {fieldErrors.projectType && (
+            <span className="field-error">{fieldErrors.projectType}</span>
+          )}
         </div>
       )}
 
-      <label>
-        Wie habt ihr mich gefunden? (optional)
-        <select
-          name="foundThrough"
-          value={foundThrough}
-          onChange={(event) => setFoundThrough(event.target.value)}
-        >
-          <option value="">Bitte wählen</option>
-          <option value="Google">Google</option>
-          <option value="Instagram">Instagram</option>
-          <option value="TikTok">TikTok</option>
-          <option value="Empfehlung">Empfehlung</option>
-          <option value="Hochzeitsmesse">Hochzeitsmesse</option>
-          <option value="Sonstiges">Sonstiges</option>
-        </select>
-      </label>
+      {step === 2 && (
+        <div>
+          {projectType === "Hochzeit" ? (
+            <div className="form-grid">
+              <label>
+                Wo heiratet ihr? *
+                <input
+                  name="weddingLocation"
+                  type="text"
+                  maxLength={150}
+                  placeholder="Ort / Location"
+                  value={weddingLocation}
+                  onChange={(e) => setWeddingLocation(e.target.value)}
+                  aria-describedby={
+                    fieldErrors.weddingLocation ? "err-weddingLocation" : undefined
+                  }
+                  aria-invalid={!!fieldErrors.weddingLocation}
+                />
+                {fieldErrors.weddingLocation && (
+                  <span id="err-weddingLocation" className="field-error">
+                    {fieldErrors.weddingLocation}
+                  </span>
+                )}
+              </label>
 
-      <label>
-        Nachricht *
-        <textarea
-          name="details"
-          required
-          minLength={20}
-          maxLength={3000}
-          rows={6}
-          placeholder="Erzähle kurz von deinem Vorhaben, Termin und Wünschen ..."
-          aria-describedby={fieldErrors.details ? "err-details" : undefined}
-          aria-invalid={!!fieldErrors.details}
-        />
-        {fieldErrors.details && <span id="err-details" className="field-error">{fieldErrors.details}</span>}
-      </label>
+              <label>
+                Datum *
+                <input
+                  name="weddingDate"
+                  type="date"
+                  value={weddingDate}
+                  onChange={(e) => setWeddingDate(e.target.value)}
+                  aria-describedby={fieldErrors.weddingDate ? "err-weddingDate" : undefined}
+                  aria-invalid={!!fieldErrors.weddingDate}
+                />
+                {fieldErrors.weddingDate && (
+                  <span id="err-weddingDate" className="field-error">
+                    {fieldErrors.weddingDate}
+                  </span>
+                )}
+              </label>
+            </div>
+          ) : (
+            <div style={{ marginBottom: "1rem" }}>
+              <p style={{ marginTop: 0, fontWeight: 600 }}>
+                Grober Zeitrahmen (optional)
+              </p>
+              <div className="contact-actions">
+                {TIMELINES.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className={timeline === item ? "btn" : "btn btn-ghost"}
+                    onClick={() => setTimeline(timeline === item ? "" : item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-      <label className="honeypot">
-        Website
-        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </label>
+          <label style={{ marginTop: "1rem" }}>
+            Nachricht &amp; Wünsche *
+            <textarea
+              name="details"
+              minLength={5}
+              maxLength={3000}
+              rows={5}
+              placeholder="Erzähl kurz von deinem Vorhaben, Termin und Wünschen ..."
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              aria-describedby={fieldErrors.details ? "err-details" : undefined}
+              aria-invalid={!!fieldErrors.details}
+            />
+            {fieldErrors.details && (
+              <span id="err-details" className="field-error">
+                {fieldErrors.details}
+              </span>
+            )}
+          </label>
 
-      <div className="privacy-check">
-        <label>
-          <input
-            name="privacy"
-            type="checkbox"
-            required
-            aria-describedby={fieldErrors.privacy ? "err-privacy" : undefined}
-            aria-invalid={!!fieldErrors.privacy}
-          />
-          <span>
-            Ich habe die <Link href="/datenschutz" target="_blank">Datenschutzerklärung</Link> zur Kenntnis
-            genommen. *
-          </span>
-        </label>
-        {fieldErrors.privacy && <span id="err-privacy" className="field-error">{fieldErrors.privacy}</span>}
-      </div>
+          <label style={{ marginTop: "1rem" }}>
+            Wie habt ihr mich gefunden? (optional)
+            <select
+              name="foundThrough"
+              value={foundThrough}
+              onChange={(event) => setFoundThrough(event.target.value)}
+            >
+              <option value="">Bitte wählen</option>
+              <option value="Google">Google</option>
+              <option value="Instagram">Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Empfehlung">Empfehlung</option>
+              <option value="Hochzeitsmesse">Hochzeitsmesse</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+          </label>
 
-      <button className="btn" type="submit" disabled={submitState === "loading"}>
-        {submitState === "loading" ? "Wird gesendet ..." : "Nachricht senden"}
-      </button>
+          <div className="contact-actions" style={{ marginTop: "1.25rem" }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setStep(1)}
+            >
+              Zurück
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleStep2Next}
+            >
+              Weiter
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div>
+          <div className="form-grid">
+            <label>
+              Name *
+              <input
+                name="name"
+                type="text"
+                maxLength={100}
+                placeholder="Max Mustermann"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-describedby={fieldErrors.name ? "err-name" : undefined}
+                aria-invalid={!!fieldErrors.name}
+              />
+              {fieldErrors.name && (
+                <span id="err-name" className="field-error">
+                  {fieldErrors.name}
+                </span>
+              )}
+            </label>
+
+            <label>
+              E-Mail *
+              <input
+                name="email"
+                type="email"
+                maxLength={254}
+                placeholder="name@beispiel.de"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={fieldErrors.email ? "err-email" : undefined}
+                aria-invalid={!!fieldErrors.email}
+              />
+              {fieldErrors.email && (
+                <span id="err-email" className="field-error">
+                  {fieldErrors.email}
+                </span>
+              )}
+            </label>
+
+            <label>
+              Telefon (optional)
+              <input
+                name="phone"
+                type="tel"
+                maxLength={25}
+                placeholder="+49 ..."
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </label>
+
+            <label>
+              Bevorzugter Kontaktweg *
+              <select
+                name="preferredContact"
+                value={preferredContact}
+                onChange={(event) => setPreferredContact(event.target.value)}
+                aria-describedby={
+                  fieldErrors.preferredContact ? "err-preferredContact" : undefined
+                }
+                aria-invalid={!!fieldErrors.preferredContact}
+              >
+                <option value="" disabled>
+                  Bitte wählen
+                </option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Instagram">Instagram</option>
+                <option value="E-Mail">E-Mail</option>
+              </select>
+              {fieldErrors.preferredContact && (
+                <span id="err-preferredContact" className="field-error">
+                  {fieldErrors.preferredContact}
+                </span>
+              )}
+            </label>
+
+            {preferredContact === "Instagram" && (
+              <label>
+                Instagram-Name *
+                <input
+                  name="instagramHandle"
+                  type="text"
+                  placeholder="@dein_name"
+                  value={instagramHandle}
+                  onChange={(event) => setInstagramHandle(event.target.value)}
+                  aria-describedby={
+                    fieldErrors.instagramHandle ? "err-instagramHandle" : undefined
+                  }
+                  aria-invalid={!!fieldErrors.instagramHandle}
+                />
+                {fieldErrors.instagramHandle && (
+                  <span id="err-instagramHandle" className="field-error">
+                    {fieldErrors.instagramHandle}
+                  </span>
+                )}
+              </label>
+            )}
+          </div>
+
+          <label className="honeypot" style={{ marginTop: "1rem" }}>
+            Website
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
+
+          <div className="privacy-check" style={{ marginTop: "1rem" }}>
+            <label>
+              <input
+                name="privacy"
+                type="checkbox"
+                checked={privacyAccepted}
+                onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                aria-describedby={fieldErrors.privacy ? "err-privacy" : undefined}
+                aria-invalid={!!fieldErrors.privacy}
+              />
+              <span>
+                Ich habe die{" "}
+                <Link href="/datenschutz" target="_blank">
+                  Datenschutzerklärung
+                </Link>{" "}
+                zur Kenntnis genommen. *
+              </span>
+            </label>
+            {fieldErrors.privacy && (
+              <span id="err-privacy" className="field-error">
+                {fieldErrors.privacy}
+              </span>
+            )}
+          </div>
+
+          <div className="contact-actions" style={{ marginTop: "1.25rem" }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setStep(2)}
+              disabled={submitState === "loading"}
+            >
+              Zurück
+            </button>
+            <button className="btn" type="submit" disabled={submitState === "loading"}>
+              {submitState === "loading" ? "Wird gesendet ..." : "Nachricht senden"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {message && (
         <p
           role="alert"
           aria-live="assertive"
           className={`form-message ${submitState === "success" ? "success" : "error"}`}
+          style={{ marginTop: "1rem" }}
         >
           {message}
         </p>

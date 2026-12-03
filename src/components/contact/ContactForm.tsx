@@ -302,14 +302,16 @@ export function ContactForm() {
           </p>
 
           <div className="contact-actions" style={{ marginTop: "1.25rem" }}>
-            <a
-              className="btn"
-              href={BOOKING_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Kennlerngespräch buchen
-            </a>
+            {submittedSummary.projectType === "Hochzeit" && (
+              <a
+                className="btn"
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Kennlerngespräch buchen
+              </a>
+            )}
             <a
               className="btn btn-ghost"
               href={buildWhatsAppUrl(submittedSummary)}
@@ -435,10 +437,21 @@ export function ContactForm() {
                   <p style={{ margin: "0 0 0.35rem 0", fontWeight: 700 }}>
                     Lieber direkt kurz sprechen?
                   </p>
-                  <p className="muted" style={{ margin: "0 0 0.85rem 0", fontSize: "0.95rem" }}>
+                  <p className="muted" style={{ margin: "0 0 0.65rem 0", fontSize: "0.95rem" }}>
                     Du kannst dir direkt einen Termin für ein unverbindliches Kennlerngespräch
                     aussuchen – oder unten ganz normal deine Nachricht schicken.
                   </p>
+                  {(weddingLocation.trim() || weddingDate) && (
+                    <p className="muted" style={{ margin: "0 0 0.85rem 0", fontSize: "0.9rem" }}>
+                      Deine Angaben bisher:{" "}
+                      {[
+                        weddingLocation.trim() ? `Ort: ${weddingLocation.trim()}` : "",
+                        weddingDate ? `Datum: ${formatDate(weddingDate)}` : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
                   <a
                     className="btn"
                     href={BOOKING_URL}

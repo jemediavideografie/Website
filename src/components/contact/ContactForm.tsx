@@ -136,7 +136,6 @@ export function ContactForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formStartedAt] = useState(() => Date.now());
 
-  // Kennlerngespräch in Schritt 2 nur anzeigen, wenn "Hochzeit" gewählt und ein Datum gesetzt ist
   const showBookingInStep2 = projectType === "Hochzeit" && Boolean(weddingDate);
 
   function handleSelectProjectType(selected: string) {
@@ -513,3 +512,159 @@ export function ContactForm() {
                 <label>
                   Name *
                   <input
+                    name="name"
+                    type="text"
+                    maxLength={100}
+                    placeholder="Max Mustermann"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    aria-describedby={fieldErrors.name ? "err-name" : undefined}
+                    aria-invalid={!!fieldErrors.name}
+                  />
+                  {fieldErrors.name && (
+                    <span id="err-name" className="field-error">
+                      {fieldErrors.name}
+                    </span>
+                  )}
+                </label>
+
+                <label>
+                  E-Mail *
+                  <input
+                    name="email"
+                    type="email"
+                    maxLength={254}
+                    placeholder="name@beispiel.de"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    aria-describedby={fieldErrors.email ? "err-email" : undefined}
+                    aria-invalid={!!fieldErrors.email}
+                  />
+                  {fieldErrors.email && (
+                    <span id="err-email" className="field-error">
+                      {fieldErrors.email}
+                    </span>
+                  )}
+                </label>
+
+                <label>
+                  Telefon (optional)
+                  <input
+                    name="phone"
+                    type="tel"
+                    maxLength={25}
+                    placeholder="+49 ..."
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </label>
+
+                <label>
+                  Bevorzugter Kontaktweg *
+                  <select
+                    name="preferredContact"
+                    value={preferredContact}
+                    onChange={(event) => setPreferredContact(event.target.value)}
+                    aria-describedby={
+                      fieldErrors.preferredContact ? "err-preferredContact" : undefined
+                    }
+                    aria-invalid={!!fieldErrors.preferredContact}
+                  >
+                    <option value="" disabled>
+                      Bitte wählen
+                    </option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="E-Mail">E-Mail</option>
+                  </select>
+                  {fieldErrors.preferredContact && (
+                    <span id="err-preferredContact" className="field-error">
+                      {fieldErrors.preferredContact}
+                    </span>
+                  )}
+                </label>
+
+                {preferredContact === "Instagram" && (
+                  <label>
+                    Instagram-Name *
+                    <input
+                      name="instagramHandle"
+                      type="text"
+                      placeholder="@dein_name"
+                      value={instagramHandle}
+                      onChange={(event) => setInstagramHandle(event.target.value)}
+                      aria-describedby={
+                        fieldErrors.instagramHandle ? "err-instagramHandle" : undefined
+                      }
+                      aria-invalid={!!fieldErrors.instagramHandle}
+                    />
+                    {fieldErrors.instagramHandle && (
+                      <span id="err-instagramHandle" className="field-error">
+                        {fieldErrors.instagramHandle}
+                      </span>
+                    )}
+                  </label>
+                )}
+              </div>
+
+              <label className="honeypot" style={{ marginTop: "1rem" }}>
+                Website
+                <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </label>
+
+              <div className="privacy-check" style={{ marginTop: "1rem" }}>
+                <label>
+                  <input
+                    name="privacy"
+                    type="checkbox"
+                    checked={privacyAccepted}
+                    onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                    aria-describedby={fieldErrors.privacy ? "err-privacy" : undefined}
+                    aria-invalid={!!fieldErrors.privacy}
+                  />
+                  <span>
+                    Ich habe die{" "}
+                    <Link href="/datenschutz" target="_blank">
+                      Datenschutzerklärung
+                    </Link>{" "}
+                    zur Kenntnis genommen. *
+                  </span>
+                </label>
+                {fieldErrors.privacy && (
+                  <span id="err-privacy" className="field-error">
+                    {fieldErrors.privacy}
+                  </span>
+                )}
+              </div>
+
+              <div className="contact-actions" style={{ marginTop: "1.25rem" }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setStep(2)}
+                  disabled={submitState === "loading"}
+                >
+                  Zurück
+                </button>
+                <button className="btn" type="submit" disabled={submitState === "loading"}>
+                  {submitState === "loading" ? "Wird gesendet ..." : "Nachricht senden"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {message && (
+            <p
+              role="alert"
+              aria-live="assertive"
+              className={`form-message ${submitState === "success" ? "success" : "error"}`}
+              style={{ marginTop: "1rem" }}
+            >
+              {message}
+            </p>
+          )}
+        </>
+      )}
+    </form>
+  );
+}

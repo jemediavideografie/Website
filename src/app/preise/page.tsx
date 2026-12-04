@@ -144,10 +144,10 @@ const packages: Package[] = [
 
 const addons: Addon[] = [
   {
-    name: "Videobuch (100 € bei Ganztagesreportage)",
+    name: "Videobuch",
     price: "ab 100 €",
     description:
-      "Hochwertiges Videobuch mit integriertem Display & individueller Gestaltung – in der Ganztagesreportage für 100 €, bei weiteren Paketen leicht höher.",
+      "Hochwertiges Videobuch mit integriertem Display & individueller Gestaltung.",
   },
   { name: "Aufnahmen für Social Media", price: "auf Anfrage" },
   { name: "Drohnenaufnahmen", price: "auf Anfrage" },
@@ -197,9 +197,6 @@ export default function PreisePage() {
             </span>
             <span className="pricing-note" style={{ margin: 0 }}>
               ✓ 75 km Anfahrt inkl. (Hin- &amp; Rückfahrt)
-            </span>
-            <span className="pricing-note" style={{ margin: 0 }}>
-              ✓ Videobuch zubuchbar (Ganztagesreportage 100 €, sonst leicht höher)
             </span>
           </div>
 

@@ -120,7 +120,7 @@ const packages: Package[] = [
       "Fertigstellung als 4K Download",
     ],
   },
- {
+  {
     id: "05",
     name: "Ganztagesreportage",
     base: 1400,
@@ -143,6 +143,12 @@ const packages: Package[] = [
 ];
 
 const addons: Addon[] = [
+  {
+    name: "Videobuch",
+    price: "ab 100 €",
+    description:
+      "Hochwertiges Videobuch mit integriertem Display & individueller Gestaltung.",
+  },
   { name: "Aufnahmen für Social Media", price: "auf Anfrage" },
   { name: "Drohnenaufnahmen", price: "auf Anfrage" },
   { name: "Events & Veranstaltungen", price: "auf Anfrage" },
@@ -177,8 +183,21 @@ export default function PreisePage() {
             hochwertiger Videobearbeitung und Übergabe in 4K.
           </p>
 
-          <div className="pricing-note">
-            ✓ Alle Pakete inkl. Videobearbeitung
+          <div
+            className="pricing-badges"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.6rem",
+              marginBottom: "1.5rem",
+            }}
+          >
+            <span className="pricing-note" style={{ margin: 0 }}>
+              ✓ Alle Pakete inkl. Videobearbeitung
+            </span>
+            <span className="pricing-note" style={{ margin: 0 }}>
+              ✓ 75 km Anfahrt inkl. (Hin- &amp; Rückfahrt)
+            </span>
           </div>
 
           <PricingList packages={packages} addons={addons} />

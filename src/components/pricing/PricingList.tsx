@@ -16,7 +16,11 @@ export type Package = {
   };
 };
 
-export type Addon = { name: string; price: string };
+export type Addon = {
+  name: string;
+  price: string;
+  description?: string;
+};
 
 export function PricingList({ packages, addons }: { packages: Package[]; addons: Addon[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -89,7 +93,14 @@ export function PricingList({ packages, addons }: { packages: Package[]; addons:
         <div className="pricing-addons-list">
           {addons.map((addon) => (
             <div key={addon.name} className="pricing-addon-row">
-              <span className="pricing-addon-name">{addon.name}</span>
+              <div className="pricing-addon-main">
+                <span className="pricing-addon-name">{addon.name}</span>
+                {addon.description && (
+                  <p className="pricing-addon-desc" style={{ margin: "0.2rem 0 0", fontSize: "0.9rem", opacity: 0.8 }}>
+                    {addon.description}
+                  </p>
+                )}
+              </div>
               <span className="pricing-addon-price">{addon.price}</span>
             </div>
           ))}

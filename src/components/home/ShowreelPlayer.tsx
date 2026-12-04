@@ -25,8 +25,8 @@ export function ShowreelPlayer() {
           aria-label="Showreel abspielen"
         >
           <img
-            src="/images/showreel-poster.jpg"
-            alt=""
+            src="/images/showreel-thumbnail.jpg"
+            alt="JE Media – Hochzeitsfilm Showreel"
             width={1280}
             height={720}
             loading="lazy"
